@@ -300,3 +300,11 @@ a.news-card:focus-visible {
     padding: 24px 20px;
   }
 }
+
+/* Below md: hide hero prev/next arrows — they overlap the slide content */
+@media (max-width: 767.98px) {
+  .hero-slider .slider-prev,
+  .hero-slider .slider-next {
+    display: none !important;
+  }
+}
