@@ -4,8 +4,11 @@
 /* Sidebar brand — logo size & typography (all dashboard pages)                */
 /* -------------------------------------------------------------------------- */
 .dashboard-shell .sidebar .brand img {
-  width: 9rem;
+  width: auto;
   height: 7rem;
+  aspect-ratio: 522 / 478; /* natural ratio of logo-dark.webp — no stretching */
+  object-fit: contain;
+  flex: 0 0 auto;
   border-radius: 10px;
 }
 
@@ -21,30 +24,193 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Layout: sidebar stacks; main area scrolls within the viewport (mobile)     */
+/* Off-canvas sidebar controls (buttons + backdrop are injected by            */
+/* dashboard-theme.js). Hidden on desktop, where the sidebar is always shown. */
+/* -------------------------------------------------------------------------- */
+.dashboard-shell .sidebar-toggle,
+.dashboard-shell .sidebar-close,
+.dashboard-shell .sidebar-backdrop {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Layout (tablet + mobile): sidebar becomes a fixed slide-in drawer,         */
+/* the topbar becomes a sticky app bar holding the menu button.               */
 /* -------------------------------------------------------------------------- */
 @media (max-width: 991.98px) {
   .dashboard-shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     height: 100dvh;
     min-height: 0;
   }
 
-  .sidebar {
-    border-right: 0;
-    border-bottom: 1px solid var(--border, #173862);
-    max-height: min(50vh, 22rem);
+  /* Drawer */
+  .dashboard-shell .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1045;
+    width: min(300px, 86vw);
+    max-height: none;
+    border-right: 1px solid var(--border, #173862);
+    border-bottom: 0;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s ease,
+      visibility 0s linear 0.32s;
+  }
+
+  body.sidebar-open .dashboard-shell .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: 16px 0 40px rgba(2, 8, 23, 0.5);
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s ease,
+      visibility 0s;
+  }
+
+  /* Smaller logo in the drawer (ratio comes from the base rule above) */
+  .dashboard-shell .sidebar .brand {
+    padding-right: 44px; /* keep the text clear of the close button */
+  }
+
+  .dashboard-shell .sidebar .brand img {
+    height: 4.5rem;
+  }
+
+  .dashboard-shell .sidebar-scroll-body {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Close button inside the drawer (the drawer is dark in both themes) */
+  .dashboard-shell .sidebar-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #d8e7ff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dashboard-shell .sidebar-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  /* Backdrop behind the open drawer */
+  .dashboard-shell .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(2, 8, 23, 0.6);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.32s ease,
+      visibility 0s linear 0.32s;
+  }
+
+  body.sidebar-open .dashboard-shell .sidebar-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.32s ease,
+      visibility 0s;
+  }
+
+  html[data-theme="light"] .dashboard-shell .sidebar-backdrop {
+    background: rgba(15, 39, 68, 0.45);
+  }
+
+  /* Main area */
+  .dashboard-shell .main-panel {
+    --dash-panel-pad: 16px;
+    height: auto;
+    min-height: 0;
+    padding: 0 var(--dash-panel-pad) var(--dash-panel-pad);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  .main-panel {
-    height: auto;
-    min-height: 0;
-    padding: 16px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+  /* Topbar → full-width sticky app bar */
+  .dashboard-shell .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 calc(var(--dash-panel-pad) * -1) 16px;
+    padding: 12px var(--dash-panel-pad);
+    border-width: 0 0 1px;
+    border-radius: 0;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 4px;
+    box-shadow: 0 8px 20px rgba(2, 8, 23, 0.28);
+  }
+
+  html[data-theme="light"] .dashboard-shell .topbar {
+    box-shadow: 0 6px 16px rgba(15, 39, 68, 0.1);
+  }
+
+  .dashboard-shell .topbar .topbar-left {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dashboard-shell .topbar h1 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Menu (hamburger) button */
+  .dashboard-shell .sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border, #173862);
+    border-radius: 10px;
+    background: var(--bg-card, #0c2548);
+    color: var(--text-main, #e9f1ff);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .dashboard-shell .sidebar-toggle:hover {
+    background: var(--accent-soft, rgba(59, 130, 246, 0.18));
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+
+  .dashboard-shell .sidebar-toggle:focus-visible,
+  .dashboard-shell .sidebar-close:focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.65);
+    outline-offset: 2px;
   }
 
   .content-grid {
@@ -56,26 +222,37 @@
   }
 }
 
+@media (max-width: 991.98px) and (prefers-reduced-motion: reduce) {
+  .dashboard-shell .sidebar,
+  body.sidebar-open .dashboard-shell .sidebar,
+  .dashboard-shell .sidebar-backdrop,
+  body.sidebar-open .dashboard-shell .sidebar-backdrop {
+    transition: none;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
-/* Topbar                                                                 */
+/* Topbar (mobile): menu button + title on one row, status line underneath   */
 /* -------------------------------------------------------------------------- */
 @media (max-width: 767.98px) {
-  .topbar {
-    flex-direction: column;
-    align-items: flex-start !important;
+  .dashboard-shell .topbar {
+    flex-direction: row;
+    align-items: center !important;
   }
 
   .topbar h1 {
     font-size: 1.35rem;
   }
 
-  .topbar .topbar-left {
-    width: 100%;
-  }
-
-  .topbar .topbar-right {
+  .dashboard-shell .topbar .topbar-right {
+    flex: 0 0 100%;
     width: 100%;
     flex-wrap: wrap;
+  }
+
+  /* line the status up under the title, not under the menu button */
+  .dashboard-shell .topbar .sidebar-toggle ~ .topbar-right {
+    padding-left: calc(40px + 12px);
   }
 }
 
@@ -179,26 +356,6 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Sidebar nav: two columns on very small screens to save vertical space   */
-/* -------------------------------------------------------------------------- */
-@media (max-width: 480px) {
-  .sidebar .sidebar-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-
-  .sidebar .sidebar-nav .nav-title {
-    grid-column: 1 / -1;
-  }
-
-  .sidebar .nav-link-item {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-}
-
-/* -------------------------------------------------------------------------- */
 /* Modals: usable on small phones                                            */
 /* -------------------------------------------------------------------------- */
 @media (max-width: 575.98px) {
@@ -221,8 +378,8 @@
 /* Tighter padding on very small screens                                     */
 /* -------------------------------------------------------------------------- */
 @media (max-width: 400px) {
-  .main-panel {
-    padding: 12px;
+  .dashboard-shell .main-panel {
+    --dash-panel-pad: 12px;
   }
 
   .panel-card {

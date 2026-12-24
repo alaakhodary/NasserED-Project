@@ -109,6 +109,89 @@
     sidebar.appendChild(scrollBody);
   }
 
+  /* Tablet/mobile: the sidebar is an off-canvas drawer (see dashboard-responsive.css).
+     Injects the menu button into the topbar, a close button into the drawer and a backdrop. */
+  function initMobileSidebar() {
+    var shell = document.querySelector(".dashboard-shell");
+    if (!shell) return;
+    var sidebar = shell.querySelector(":scope > .sidebar");
+    var topbar = shell.querySelector(".main-panel .topbar");
+    if (!sidebar || !topbar || topbar.querySelector(".sidebar-toggle")) return;
+
+    var body = document.body;
+    var mobileQuery = window.matchMedia("(max-width: 991.98px)");
+    if (!sidebar.id) sidebar.id = "dashboardSidebar";
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "sidebar-toggle";
+    toggleBtn.setAttribute("aria-controls", sidebar.id);
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.setAttribute("aria-label", "Open menu");
+    toggleBtn.title = "Menu";
+    toggleBtn.innerHTML = '<i class="bi bi-list" aria-hidden="true"></i>';
+    topbar.insertBefore(toggleBtn, topbar.firstChild);
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "sidebar-close";
+    closeBtn.setAttribute("aria-label", "Close menu");
+    closeBtn.title = "Close menu";
+    closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+    sidebar.appendChild(closeBtn);
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "sidebar-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    shell.appendChild(backdrop);
+
+    function isOpen() {
+      return body.classList.contains("sidebar-open");
+    }
+
+    function setOpen(open, restoreFocus) {
+      body.classList.toggle("sidebar-open", open);
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        closeBtn.focus({ preventScroll: true });
+      } else if (restoreFocus) {
+        toggleBtn.focus({ preventScroll: true });
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setOpen(!isOpen());
+    });
+
+    closeBtn.addEventListener("click", function () {
+      setOpen(false, true);
+    });
+
+    backdrop.addEventListener("click", function () {
+      setOpen(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && isOpen()) setOpen(false, true);
+    });
+
+    // Picking a page from the drawer closes it (dropdown headers keep it open).
+    sidebar.addEventListener("click", function (event) {
+      if (!mobileQuery.matches || !isOpen()) return;
+      if (event.target.closest("a.nav-link-item")) setOpen(false);
+    });
+
+    // Back on desktop the drawer state no longer applies.
+    var onBreakpointChange = function (event) {
+      if (!event.matches && isOpen()) setOpen(false);
+    };
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", onBreakpointChange);
+    } else if (mobileQuery.addListener) {
+      mobileQuery.addListener(onBreakpointChange);
+    }
+  }
+
   function initSidebarNavigation() {
     var nav = document.querySelector(".dashboard-shell .sidebar-nav");
     if (!nav) return;
@@ -362,6 +445,7 @@
   apply(readStored());
   initSidebarNavigation();
   initSidebarScrollBody();
+  initMobileSidebar();
   applyDashboardFavicon();
   syncTopbarBreadcrumb();
   initSidebarScrollPersistence();
