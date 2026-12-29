@@ -12,9 +12,12 @@
   inset: 0;
   opacity: 0;
   transition: opacity 1.2s ease;
+  /* Slides are stacked: hidden ones must not catch clicks meant for the active one */
+  pointer-events: none;
 }
 .slide.active {
   opacity: 1;
+  pointer-events: auto;
 }
 .slide-bg {
   position: absolute;
@@ -288,7 +291,7 @@ a.news-card:focus-visible {
 
 @media (max-width: 768px) {
   .hero-slider {
-    height: 320px;
+    height: 400px;
   }
   .slide-content {
     padding: 0 24px;

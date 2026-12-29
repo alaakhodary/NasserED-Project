@@ -31,6 +31,7 @@
     <!-- Styles -->
     <link rel="stylesheet" href="styles/styles-home.css" />
     <link rel="stylesheet" href="styles/styles-shared.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
   </head>
   <body>
     <!-- TOPBAR -->
@@ -55,6 +56,7 @@
         <button type="button" class="topbar-btn d-inline-flex align-items-center justify-content-center rounded-3" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark mode">
           <i class="bi bi-moon-stars"></i>
         </button>
+        <div class="auth-slot" id="authSlot"></div>
       </div>
     </header>
 
@@ -311,10 +313,13 @@
         </div>
 
         <div class="dept-item">
-          <span class="dept-link-new-badge" aria-hidden="true">New</span>
           <a class="dept-link d-flex flex-wrap align-items-center gap-2 justify-content-start justify-content-sm-center text-start text-sm-center" href="Hand-Over.html">
             <i class="bi bi-box-arrow-right"></i>
             Hand Over
+            <span class="staff-lock" data-staff-lock>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 12 6h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" /></svg>
+              <span class="visually-hidden">Staff only</span>
+            </span>
           </a>
         </div>
       </div>
@@ -324,17 +329,29 @@
     <section class="hero-slider" aria-label="Emergency Department Highlights">
       <!-- Slide 1 -->
       <div class="slide active d-flex align-items-center">
-        <img class="slide-bg slide-bg-img" src="img/doctor-2.webp" alt="Emergency physician in clinical setting" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
+        <img class="slide-bg slide-bg-img" src="img/doctor-4.webp" alt="Emergency building at Nasser Medical Complex" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
+        <div class="slide-overlay"></div>
+        <div class="slide-content container px-4 px-lg-5">
+          <div class="slide-eyebrow d-inline-flex align-items-center gap-2 text-uppercase fw-bold rounded-pill mb-3"><i class="bi bi-hospital-fill"></i> Nasser Medical Complex</div>
+          <h1 class="slide-title text-white mb-3">Trusted knowledge, Advanced training,<br />Better emergency care.</h1>
+          <p class="slide-desc mb-4">Education, training, research, and quality improvement in one place, serving physicians, healthcare institutions, and the community.</p>
+          <a href="knowledge.html" class="slide-cta"><i class="bi bi-arrow-right-circle-fill"></i> Explore References</a>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="slide d-flex align-items-center">
+        <img class="slide-bg slide-bg-img" src="img/doctor-2.webp" alt="Emergency physician in clinical setting" width="1600" height="900" loading="lazy" decoding="async" />
         <div class="slide-overlay"></div>
         <div class="slide-content container px-4 px-lg-5">
           <div class="slide-eyebrow d-inline-flex align-items-center gap-2 text-uppercase fw-bold rounded-pill mb-3"><i class="bi bi-shield-plus-fill"></i> NMC Emergency Department</div>
-          <h1 class="slide-title text-white mb-3">Rapid Response.<br />Expert Care.</h1>
+          <h1 class="slide-title text-white mb-3">Rapid Response<br />Expert Care</h1>
           <p class="slide-desc mb-4">24/7 emergency services with a dedicated team of specialists ready to handle any critical situation with precision and speed.</p>
           <a href="knowledge.html" class="slide-cta"><i class="bi bi-arrow-right-circle-fill"></i> Explore References.</a>
         </div>
       </div>
 
-      <!-- Slide 2 -->
+      <!-- Slide 3 -->
       <div class="slide d-flex align-items-center">
         <img class="slide-bg slide-bg-img" src="img/doctor-1.webp" alt="Emergency team in advanced resuscitation care" width="1600" height="900" loading="lazy" decoding="async" />
         <div class="slide-overlay"></div>
@@ -346,7 +363,7 @@
         </div>
       </div>
 
-      <!-- Slide 3 -->
+      <!-- Slide 4 -->
       <div class="slide d-flex align-items-center">
         <img class="slide-bg slide-bg-img" src="img/doctor-3.webp" alt="Clinical team reviewing emergency care guidelines" width="1600" height="900" loading="lazy" decoding="async" />
         <div class="slide-overlay"></div>
@@ -369,6 +386,7 @@
       <!-- Dots -->
       <div class="slider-dots d-flex gap-2">
         <div class="slider-dot active"></div>
+        <div class="slider-dot"></div>
         <div class="slider-dot"></div>
         <div class="slider-dot"></div>
       </div>
@@ -616,6 +634,8 @@
     </footer>
 
     <script src="scripts/global.js"></script>
+    <script src="scripts/auth-api.js"></script>
+    <script src="scripts/auth-ui.js"></script>
     <script src="scripts/app-home.js"></script>
   </body>
 </html>

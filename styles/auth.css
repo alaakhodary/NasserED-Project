@@ -1,0 +1,358 @@
+/* =============================================
+   SIGN-IN, ACCOUNT AND STAFF ACCESS
+   Shared components (ui-*) plus the header account area (auth-*).
+   Colours and fonts come from styles-shared.css.
+============================================= */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --ui-control-h: 46px;
+  --ui-accent: #07708b; /* darker brand blue, readable as text */
+  --ui-btn-bg: linear-gradient(135deg, #07708b, #0f766e);
+  --ui-input-border: #7c8da3;
+  --ui-error: #b91c1c;
+  --ui-success: #15803d;
+}
+[data-theme="dark"] {
+  --ui-accent: #38bdf8;
+  --ui-input-border: #7089a8;
+  --ui-error: #fca5a5;
+  --ui-success: #86efac;
+}
+
+/* ---------- Focus ---------- */
+.ui-btn:focus-visible,
+.ui-input:focus-visible,
+.ui-check input:focus-visible,
+.ui-card a:focus-visible,
+.auth-menu-button:focus-visible,
+.auth-menu-item:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Card ---------- */
+.ui-card {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--sp-6);
+  color: var(--clr-text);
+  background: var(--clr-bg-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+.ui-card-icon {
+  display: block;
+  margin-bottom: var(--sp-3);
+  font-size: 40px;
+  line-height: 1;
+  text-align: center;
+  color: var(--clr-primary);
+}
+.ui-card-wide {
+  max-width: 640px;
+  scroll-margin-top: 100px; /* clears the fixed header */
+}
+.ui-card-wide + .ui-card-wide {
+  margin-top: var(--sp-5);
+}
+.ui-dialog {
+  margin: auto;
+  width: calc(100% - var(--sp-6));
+}
+.ui-dialog::backdrop {
+  background: rgba(7, 15, 28, 0.6);
+}
+.ui-title {
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: 30px;
+  text-align: center;
+}
+.ui-title-small {
+  font-size: 22px;
+}
+.ui-title:focus {
+  outline: none; /* focused by script so screen readers announce the new step */
+}
+.ui-lead {
+  margin-bottom: var(--sp-5);
+  text-align: center;
+  color: var(--clr-text-muted);
+  overflow-wrap: anywhere;
+}
+.ui-lead strong {
+  color: var(--clr-text);
+}
+.ui-stack {
+  display: grid;
+  gap: var(--sp-4);
+}
+.ui-loading {
+  padding: var(--sp-6) 0;
+  text-align: center;
+  color: var(--clr-text-muted);
+}
+
+.ui-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  text-align: start;
+}
+.ui-details dt {
+  font-weight: 600;
+}
+.ui-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Field, input, select ---------- */
+.ui-label {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-weight: 600;
+}
+.ui-optional {
+  font-weight: 400;
+  color: var(--clr-text-muted);
+}
+.ui-input {
+  width: 100%;
+  min-height: var(--ui-control-h);
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 16px; /* smaller sizes make iPhones zoom in */
+  color: var(--clr-text);
+  background-color: var(--clr-bg-card);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--r-sm);
+}
+[data-theme="dark"] .ui-input {
+  color-scheme: dark;
+}
+.ui-input:disabled {
+  color: var(--clr-text-muted);
+  background-color: var(--clr-bg);
+  opacity: 1;
+}
+.ui-input[aria-invalid="true"] {
+  border-color: var(--ui-error);
+}
+.ui-input-code {
+  font-size: 24px;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+.ui-error {
+  margin: var(--sp-1) 0 0;
+  font-size: 14px;
+  color: var(--ui-error);
+}
+.ui-error:empty {
+  display: none;
+}
+.ui-check label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.ui-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--ui-accent);
+}
+.ui-check a {
+  color: var(--ui-accent);
+  text-decoration: underline;
+}
+
+/* ---------- Button ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-control-h);
+  padding: var(--sp-2) var(--sp-5);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  transition: filter var(--tr);
+}
+.ui-btn:hover {
+  filter: brightness(1.12);
+}
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: none;
+  opacity: 0.7;
+}
+.ui-btn-primary {
+  color: #fff;
+  background: var(--ui-btn-bg);
+}
+.ui-btn-secondary {
+  color: var(--clr-text);
+  border-color: var(--ui-input-border);
+}
+.ui-btn-link {
+  color: var(--ui-accent);
+}
+.ui-btn-small {
+  min-height: 36px;
+  padding: var(--sp-1) var(--sp-4);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ui-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.ui-btn-row .ui-btn {
+  padding-inline: var(--sp-2);
+}
+
+/* ---------- Message ---------- */
+.ui-message {
+  --tone: var(--ui-accent);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 14px;
+  color: var(--clr-text);
+  background: color-mix(in srgb, var(--tone) 10%, var(--clr-bg-card));
+  border-inline-start: 4px solid var(--tone);
+  border-radius: var(--r-sm);
+}
+.ui-message-error {
+  --tone: var(--ui-error);
+}
+.ui-message-success {
+  --tone: var(--ui-success);
+}
+.ui-message-box:empty {
+  display: none;
+}
+
+/* ---------- Header account area ---------- */
+.auth-slot {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 78px; /* holds the space while the session loads */
+}
+.auth-menu-button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--clr-text);
+  border-radius: var(--r-sm);
+}
+.auth-menu-button:hover {
+  background: var(--clr-bg);
+}
+.auth-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  background: var(--ui-btn-bg);
+  border-radius: 50%;
+}
+.auth-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auth-menu {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  z-index: 10;
+  width: 260px;
+  padding: var(--sp-2);
+  background: var(--clr-bg-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+.auth-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 14px;
+  text-align: start;
+  color: var(--clr-text);
+  border-radius: var(--r-sm);
+}
+.auth-menu-item:hover {
+  background: var(--clr-bg);
+}
+
+/* ---------- Hand Over lock ---------- */
+.staff-lock {
+  display: inline-flex;
+}
+.staff-lock svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+  .ui-card {
+    padding: var(--sp-5) var(--sp-4);
+  }
+  .ui-title {
+    font-size: 26px;
+  }
+  .topbar .brand {
+    gap: var(--sp-2) !important;
+  }
+  .topbar .brand-icon img {
+    width: 60px;
+  }
+  .topbar .brand-sub {
+    display: none;
+  }
+  /* Only the initial fits. The name stays available to screen readers. */
+  .auth-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .auth-slot {
+    min-width: 0;
+  }
+  /* The open search field needs the room */
+  .topbar:has(.search-input.active) .auth-slot {
+    display: none;
+  }
+}
