@@ -29,6 +29,7 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="styles/styles-shared.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
     <link rel="stylesheet" href="styles/news.css" />
   </head>
   <body>
@@ -54,6 +55,7 @@
         <button type="button" class="topbar-btn d-inline-flex align-items-center justify-content-center rounded-3" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark mode">
           <i class="bi bi-moon-stars"></i>
         </button>
+        <div class="auth-slot" id="authSlot"></div>
       </div>
     </header>
 
@@ -303,10 +305,13 @@
         </div>
 
         <div class="dept-item">
-          <span class="dept-link-new-badge" aria-hidden="true">New</span>
           <a class="dept-link d-flex flex-wrap align-items-center gap-2 justify-content-start justify-content-sm-center text-start text-sm-center" href="Hand-Over.html">
             <i class="bi bi-box-arrow-right"></i>
             Hand Over
+            <span class="staff-lock" data-staff-lock>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 12 6h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" /></svg>
+              <span class="visually-hidden">Staff only</span>
+            </span>
           </a>
         </div>
       </div>
@@ -668,5 +673,7 @@
     </footer>
 
     <script src="scripts/global.js"></script>
+    <script src="scripts/auth-api.js"></script>
+    <script src="scripts/auth-ui.js"></script>
   </body>
 </html>

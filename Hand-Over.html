@@ -26,6 +26,7 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="styles/styles-shared.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
     <style>
       .handover-card {
         background: var(--clr-bg-card);
@@ -35,6 +36,13 @@
       .handover-subtitle,
       .handover-note {
         color: var(--clr-text-muted);
+      }
+
+      .handover-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--sp-3);
       }
 
       .handover-divider {
@@ -64,6 +72,7 @@
         <button type="button" class="topbar-btn d-inline-flex align-items-center justify-content-center rounded-3" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark mode">
           <i class="bi bi-moon-stars"></i>
         </button>
+        <div class="auth-slot" id="authSlot"></div>
       </div>
     </header>
 
@@ -313,10 +322,13 @@
         </div>
 
         <div class="dept-item">
-          <span class="dept-link-new-badge" aria-hidden="true">New</span>
           <a class="dept-link d-flex flex-wrap align-items-center gap-2 justify-content-start justify-content-sm-center text-start text-sm-center" href="Hand-Over.html">
             <i class="bi bi-box-arrow-right"></i>
             Hand Over
+            <span class="staff-lock" data-staff-lock>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 12 6h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" /></svg>
+              <span class="visually-hidden">Staff only</span>
+            </span>
           </a>
         </div>
       </div>
@@ -333,9 +345,70 @@
                 </div>
                 <h1 class="display-5 fw-semibold mb-2">Hand Over</h1>
                 <p class="lead handover-subtitle mb-4">Clinical Shift Transition</p>
-                <div class="handover-divider pt-4" id="simpleContentPageContent">
-                  <h2 class="h3 mb-3 text-primary fw-bold">Future Work</h2>
-                  <p class="mb-0 handover-note">We are preparing structured handover resources to improve communication, continuity, and patient safety between shifts.</p>
+                <div class="handover-divider pt-4" id="handOver">
+                  <p class="ui-loading" data-step="loading" role="status">Loading…</p>
+
+                  <!-- Guest -->
+                  <div class="ui-stack" data-step="guest" hidden>
+                    <h2 class="ui-title ui-title-small" tabindex="-1">Sign in to continue</h2>
+                    <p class="mb-0 handover-note">Hand Over is for emergency department staff.</p>
+                    <div class="handover-actions">
+                      <a class="ui-btn ui-btn-primary" href="sign-in.html" id="handOverSignIn">Sign in</a>
+                      <a class="ui-btn ui-btn-secondary" href="index.html">Back to home</a>
+                    </div>
+                  </div>
+
+                  <!-- Member with no request, or a rejected one -->
+                  <div class="ui-stack" data-step="member" hidden>
+                    <h2 class="ui-title ui-title-small" tabindex="-1">Staff access required</h2>
+                    <p class="mb-0 handover-note">Hand Over is for emergency department staff.</p>
+                    <p class="ui-message ui-message-error" id="handOverRejected" hidden><strong>Your last request was rejected.</strong> <span id="handOverReason"></span></p>
+                    <div class="handover-actions">
+                      <a class="ui-btn ui-btn-primary" href="account.html#staff-access">Request staff access</a>
+                      <a class="ui-btn ui-btn-secondary" href="index.html">Back to home</a>
+                    </div>
+                  </div>
+
+                  <!-- Member with a pending request -->
+                  <div class="ui-stack" data-step="pending" hidden>
+                    <h2 class="ui-title ui-title-small" tabindex="-1">Your request is under review</h2>
+                    <p class="mb-0 handover-note">You can open Hand Over once an administrator approves it.</p>
+                    <div class="handover-actions">
+                      <a class="ui-btn ui-btn-primary" href="account.html#staff-access">View request</a>
+                      <a class="ui-btn ui-btn-secondary" href="index.html">Back to home</a>
+                    </div>
+                  </div>
+
+                  <!-- Error -->
+                  <div class="ui-stack" data-step="error" hidden>
+                    <div class="ui-message-box" id="handOverMessage"></div>
+                    <div class="handover-actions">
+                      <button class="ui-btn ui-btn-primary" type="button" id="handOverRetry">Try again</button>
+                      <a class="ui-btn ui-btn-secondary" href="index.html">Back to home</a>
+                    </div>
+                  </div>
+
+                  <!-- Staff and admin. Filled only with what the server returns. -->
+                  <div class="ui-stack" data-step="content" hidden>
+                    <form class="ui-stack text-start" id="departmentPicker" aria-label="Choose a department" hidden>
+                      <div>
+                        <label class="ui-label" for="governorateId">Governorate</label>
+                        <select class="ui-input" id="governorateId" name="governorateId" aria-describedby="governorateIdError"></select>
+                        <p class="ui-error" id="governorateIdError"></p>
+                      </div>
+                      <div>
+                        <label class="ui-label" for="hospitalId">Hospital</label>
+                        <select class="ui-input" id="hospitalId" name="hospitalId" aria-describedby="hospitalIdError"></select>
+                        <p class="ui-error" id="hospitalIdError"></p>
+                      </div>
+                      <div>
+                        <label class="ui-label" for="departmentId">Department</label>
+                        <select class="ui-input" id="departmentId" name="departmentId" aria-describedby="departmentIdError"></select>
+                        <p class="ui-error" id="departmentIdError"></p>
+                      </div>
+                    </form>
+                    <div id="handOverContent" aria-live="polite"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -402,5 +475,8 @@
     </footer>
 
     <script src="scripts/global.js"></script>
+    <script src="scripts/auth-api.js"></script>
+    <script src="scripts/auth-ui.js"></script>
+    <script src="scripts/hand-over.js"></script>
   </body>
 </html>
